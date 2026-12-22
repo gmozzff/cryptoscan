@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptoscan"
+version = "0.1.0"
+description = "Zero-dependency crypto constant, sliding-window entropy, and packer scanner for ELF/PE/firmware."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "gmozzff", email = "gmozzff@users.noreply.github.com" }
+]
+keywords = ["cryptography", "reverse-engineering", "entropy", "packer", "elf", "pe", "firmware", "ctf"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+
+[project.scripts]
+cryptoscan = "cryptoscan.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/gmozzff/cryptoscan"
+Repository = "https://github.com/gmozzff/cryptoscan"
+Issues = "https://github.com/gmozzff/cryptoscan/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["cryptoscan"]
+mypy_path = "src"
