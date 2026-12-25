@@ -43,6 +43,12 @@ def format_terminal(report: ScanReport) -> str:
                 f"({r.end_offset - r.start_offset:,} B) avg={r.avg_entropy:.2f} max={r.max_entropy:.2f}"
             )
 
+    if report.xor_hits:
+        lines.append("")
+        lines.append(f"[Single-Byte XOR Hits ({len(report.xor_hits)})]")
+        for x in report.xor_hits:
+            lines.append(f"  key={x['key']:<5} off={x['offset']:<10} marker={x['marker']!r} preview={x['preview']!r}")
+
     return "\n".join(lines)
 
 
@@ -80,6 +86,12 @@ def format_markdown(report: ScanReport) -> str:
                 f"| `{hex(r.start_offset)}` | `{hex(r.end_offset)}` | {r.end_offset - r.start_offset:,} B "
                 f"| {r.avg_entropy:.2f} | {r.max_entropy:.2f} |"
             )
+
+    if report.xor_hits:
+        lines.extend(["", "### Single-Byte XOR Hints", "", "| Key | Offset | Marker | Preview |"])
+        lines.append("| :--- | :--- | :--- | :--- |")
+        for x in report.xor_hits:
+            lines.append(f"| `{x['key']}` | `{x['offset']}` | `{x['marker']}` | `{x['preview']}` |")
 
     return "\n".join(lines)
 

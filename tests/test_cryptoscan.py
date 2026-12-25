@@ -142,6 +142,15 @@ class TestCryptoscan(unittest.TestCase):
                 self.assertEqual(main([str(exe), "--json", "--markdown"]), 2)
                 self.assertEqual(main([str(tmp / "missing")]), 1)
 
+    def test_single_byte_xor_detection(self) -> None:
+        secret = b"flag{xor_scanner_ok_2026_test_msg}"
+        encoded = b"\x00" * 32 + bytes(b ^ 0x5A for b in secret) + b"\x00" * 32
+        report = scan_bytes(encoded, "xor.bin")
+        self.assertEqual(len(report.xor_hits), 1)
+        self.assertEqual(report.xor_hits[0]["key"], "0x5a")
+        self.assertEqual(report.xor_hits[0]["marker"], "flag{")
+        self.assertTrue(report.xor_hits[0]["preview"].startswith("flag{xor_scanner_ok"))
+
 
 if __name__ == "__main__":
     unittest.main()

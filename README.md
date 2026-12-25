@@ -7,7 +7,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Version-0.1.0-0D1117?style=flat-square&logoColor=F85149" alt="Version 0.1.0" />
+  <img src="https://img.shields.io/badge/Version-0.2.0-0D1117?style=flat-square&logoColor=F85149" alt="Version 0.2.0" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-0D1117?style=flat-square&logo=python&logoColor=58A6FF" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/Dependencies-0-0D1117?style=flat-square&logoColor=3FB950" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/License-MIT-0D1117?style=flat-square&logoColor=C9D1D9" alt="MIT License" />
@@ -17,12 +17,13 @@
 
 ## 1. Project Overview
 
-`cryptoscan` helps reverse engineers and CTF players quickly identify embedded cryptographic routines, encoding tables, high-entropy encrypted payloads, and common packers across **ELF32/ELF64**, **PE32/PE64**, **ESP32 (`0xE9`)**, and **raw firmware** binaries—with zero runtime dependencies.
+`cryptoscan` helps reverse engineers and CTF players quickly identify embedded cryptographic routines, encoding tables, single-byte XOR-obfuscated markers, high-entropy encrypted payloads, and common packers across **ELF32/ELF64**, **PE32/PE64**, **ESP32 (`0xE9`)**, and **raw firmware** binaries—with zero runtime dependencies.
 
 ## 2. Features
 
 - **Multi-Format Container Awareness:** Parses ELF and PE section tables to report both file offsets and virtual addresses for every match, and gracefully handles ESP32 images and raw dumps.
 - **Broad Crypto Constant Coverage:** Detects AES (S-box, InvS-box, Te0, Rcon), SHA-256/512/1, MD5 (suppressing duplicate IV matches inside SHA-1), Blowfish P-array, CRC32 IEEE/Castagnoli, ChaCha20/Salsa20, RC4 identity S-box, and Base64 standard/URL-safe alphabets.
+- **Single-Byte XOR Marker Detector:** Scans keys `0x01..0xFF` for obfuscated ASCII markers (`flag{`, `FLAG{`, `CTF{`, `http://`, `https://`, `/bin/sh`, PE stub text) with printable-ratio filtering to suppress false positives.
 - **Sliding-Window Entropy &amp; Sparkline:** Computes configurable sliding-window Shannon entropy, merges contiguous high-entropy regions, and prints a compact ASCII entropy profile.
 - **Packer &amp; Bundler Detection:** Flags UPX, PyInstaller, NSIS, Inno Setup, VMProtect/Themida/ASPack sections, and high-entropy executable sections.
 - **Multiple Output Formats:** Clean terminal report, batch `--json`, and writeup-ready `--markdown`.
@@ -47,6 +48,7 @@ CLI (cli.py)
         ├── formats.py     -> ELF, PE, ESP32, and RAW section extraction
         ├── entropy.py     -> Overall & sliding-window entropy + sparkline
         ├── signatures.py  -> Crypto constant & lookup-table matcher
+        ├── xor_scan.py    -> Fast single-byte XOR obfuscation marker detector
         ├── packers.py     -> Packer markers & high-entropy exec heuristics
         └── formatter.py   -> Terminal, JSON, and Markdown rendering
 ```
@@ -72,6 +74,7 @@ cryptoscan [OPTIONS] <file1> [file2 ...]
 | `--window N` | Sliding-window size in bytes (default: `1024`) |
 | `--step N` | Sliding-window step in bytes (default: `512`) |
 | `--entropy-threshold F` | High-entropy threshold `0.0–8.0` (default: `7.2`) |
+| `--no-xor` | Skip single-byte XOR marker scan |
 | `--json` | Output structured JSON report |
 | `--markdown` | Output Markdown report for writeups |
 | `-o, --output PATH` | Write report to a file |
@@ -105,9 +108,9 @@ mypy src/cryptoscan
 
 ## 10. Roadmap
 
-- [ ] Add Mach-O section parsing (`v0.2.0`).
-- [ ] Add custom YARA-lite JSON signature packs (`v0.2.0`).
-- [ ] Add XOR single-byte candidate recovery helper (`v0.3.0`).
+- [x] Add single-byte XOR candidate marker detector (`v0.2.0`).
+- [ ] Add Mach-O section parsing (`v0.3.0`).
+- [ ] Add custom YARA-lite JSON signature packs (`v0.3.0`).
 
 ## 11. Contributing
 

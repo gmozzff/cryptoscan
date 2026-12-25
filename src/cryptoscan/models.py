@@ -97,6 +97,7 @@ class ScanReport:
     crypto_hits: list[SignatureHit] = field(default_factory=list)
     packer_hits: list[PackerHit] = field(default_factory=list)
     high_entropy_regions: list[EntropyRegion] = field(default_factory=list)
+    xor_hits: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -109,4 +110,5 @@ class ScanReport:
             "crypto_hits": [c.to_dict() for c in self.crypto_hits],
             "packer_hits": [p.to_dict() for p in self.packer_hits],
             "high_entropy_regions": [r.to_dict() for r in self.high_entropy_regions],
+            "xor_hits": self.xor_hits,
         }

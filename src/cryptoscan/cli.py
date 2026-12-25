@@ -27,6 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=7.2,
         help="High-entropy threshold (0.0-8.0, default: 7.2).",
     )
+    parser.add_argument("--no-xor", action="store_true", help="Skip single-byte XOR marker scan.")
     parser.add_argument("--json", action="store_true", help="Output report as JSON.")
     parser.add_argument("--markdown", action="store_true", help="Output report as Markdown.")
     parser.add_argument("-o", "--output", type=str, default=None, help="Write report output to a file.")
@@ -52,6 +53,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     window_size=args.window,
                     step=args.step,
                     entropy_threshold=args.entropy_threshold,
+                    enable_xor_scan=not args.no_xor,
                 )
             )
         except (OSError, ValueError) as exc:

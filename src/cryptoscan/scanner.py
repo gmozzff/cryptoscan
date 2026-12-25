@@ -1,4 +1,4 @@
-"""Pipeline orchestrating container parsing, entropy, crypto signatures, and packer checks."""
+"""Pipeline orchestrating container parsing, entropy, crypto signatures, XOR, and packer checks."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from .formats import detect_container
 from .models import ContainerInfo, ScanReport
 from .packers import detect_packers
 from .signatures import scan_crypto_signatures
+from .xor_scan import scan_single_byte_xor
 
 
 def scan_bytes(
@@ -19,8 +20,9 @@ def scan_bytes(
     window_size: int = 1024,
     step: int = 512,
     entropy_threshold: float = 7.2,
+    enable_xor_scan: bool = True,
 ) -> ScanReport:
-    """Analyze raw ELF, PE, ESP32, or firmware bytes for crypto, packers, and entropy anomalies."""
+    """Analyze raw ELF, PE, ESP32, or firmware bytes for crypto, packers, XOR hints, and entropy."""
     raw_container = detect_container(data)
     annotated_sections = [
         replace(sec, entropy=shannon_entropy(data[sec.offset : sec.offset + sec.size]))
@@ -40,6 +42,7 @@ def scan_bytes(
     )
     crypto_hits = scan_crypto_signatures(data, container.sections)
     packer_hits = detect_packers(data, container.sections, exec_entropy_threshold=entropy_threshold)
+    xor_hits = [h.to_dict() for h in scan_single_byte_xor(data)] if enable_xor_scan else []
 
     return ScanReport(
         path=path_label,
@@ -49,6 +52,7 @@ def scan_bytes(
         crypto_hits=crypto_hits,
         packer_hits=packer_hits,
         high_entropy_regions=regions,
+        xor_hits=xor_hits,
     )
 
 
@@ -58,6 +62,7 @@ def scan_file(
     window_size: int = 1024,
     step: int = 512,
     entropy_threshold: float = 7.2,
+    enable_xor_scan: bool = True,
 ) -> ScanReport:
     """Read a file from disk and run the full cryptoscan pipeline."""
     file_path = Path(path)
@@ -71,4 +76,5 @@ def scan_file(
         window_size=window_size,
         step=step,
         entropy_threshold=entropy_threshold,
+        enable_xor_scan=enable_xor_scan,
     )

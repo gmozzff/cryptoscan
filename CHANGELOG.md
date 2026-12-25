@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- Fast single-byte XOR obfuscation marker detector (`xor_scan.py`, keys `0x01..0xFF`) for `flag{`, `FLAG{`, `CTF{`, `http://`, `https://`, `/bin/sh`, and PE stub markers, plus `--no-xor` CLI flag.
+- Updated CI workflow to use isolated `pip install -e .` for Python 3.12+ runners.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
